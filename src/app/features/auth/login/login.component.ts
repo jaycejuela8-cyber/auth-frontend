@@ -47,8 +47,16 @@ export class LoginComponent implements OnInit {
        const { email, password } = this.loginForm.value;
       
        this.authService.login({ email: email!, password: password! }).subscribe({
-           next: () => {
-               this.router.navigateByUrl(this.returnUrl);
+           next: (response) => {
+               const isAdmin = response.user.role === 'admin';
+
+               if (isAdmin && this.returnUrl === '/dashboard') {
+                   this.router.navigateByUrl('/admin');
+               } else if (!isAdmin && this.returnUrl.startsWith('/admin')) {
+                   this.router.navigateByUrl('/dashboard');
+               } else {
+                   this.router.navigateByUrl(this.returnUrl);
+               }
            },
            error: (error) => {
                console.error('Login failed:', error);

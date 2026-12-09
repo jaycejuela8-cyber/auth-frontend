@@ -12,8 +12,6 @@ export const guestGuard: CanActivateFn = (route, state) => {
        return true;
    }
 
-
-   router.navigate(['/dashboard']);
-  
-   return false;
+   // Naka-login na: ipadpad sa saktong dashboard base sa role
+   return router.createUrlTree([authService.isAdmin() ? '/admin' : '/dashboard']);
 };

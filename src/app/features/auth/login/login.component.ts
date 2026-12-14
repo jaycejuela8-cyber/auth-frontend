@@ -1,9 +1,8 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
-
 
 @Component({
    selector: 'app-login',
@@ -18,24 +17,25 @@ export class LoginComponent implements OnInit {
    private router = inject(Router);
    private route = inject(ActivatedRoute);
 
-
    private returnUrl = '/dashboard';
-
+   showPassword = signal(false);
 
    loginForm = this.fb.group({
        email: ['', [Validators.required, Validators.email]],
        password: ['', [Validators.required, Validators.minLength(8)]]
    });
 
-
    isLoading = this.authService.isLoading;
    error = this.authService.error;
 
-
    ngOnInit(): void {
+       this.authService.clearError();
        this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/dashboard';
    }
 
+   togglePassword(): void {
+       this.showPassword.update(v => !v);
+   }
 
    onSubmit(): void {
        if (this.loginForm.invalid) {
@@ -43,16 +43,15 @@ export class LoginComponent implements OnInit {
            return;
        }
 
-
        const { email, password } = this.loginForm.value;
-      
+
        this.authService.login({ email: email!, password: password! }).subscribe({
            next: (response) => {
                const isAdmin = response.user.role === 'admin';
 
                if (isAdmin && this.returnUrl === '/dashboard') {
-                   this.router.navigateByUrl('/admin');
-               } else if (!isAdmin && this.returnUrl.startsWith('/admin')) {
+                   this.router.navigateByUrl('/users');
+               } else if (!isAdmin && this.returnUrl.startsWith('/users')) {
                    this.router.navigateByUrl('/dashboard');
                } else {
                    this.router.navigateByUrl(this.returnUrl);
@@ -63,7 +62,6 @@ export class LoginComponent implements OnInit {
            }
        });
    }
-
 
    get f() {
        return this.loginForm.controls;

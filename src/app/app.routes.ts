@@ -42,23 +42,38 @@ export const routes: Routes = [
            .then(m => m.VerifyEmailComponent)
    },
    {
-       path: 'dashboard',
+       // Logged-in area: navbar + Overview / Tasks / User Management
+       path: '',
        canActivate: [authGuard],
        loadComponent: () =>
-           import('./features/dashboard/dashboard.component')
-           .then(m => m.DashboardComponent)
-   },
-   {
-       path: 'admin',
-       canActivate: [authGuard, roleGuard('admin')],
-       loadComponent: () =>
-           import('./features/admin/admin-dashboard.component')
-           .then(m => m.AdminDashboardComponent)
-   },
-   {
-       path: '',
-       redirectTo: '/dashboard',
-       pathMatch: 'full'
+           import('./features/shell/shell.component')
+           .then(m => m.ShellComponent),
+       children: [
+           {
+               path: 'dashboard',
+               loadComponent: () =>
+                   import('./features/overview/overview.component')
+                   .then(m => m.OverviewComponent)
+           },
+           {
+               path: 'tasks',
+               loadComponent: () =>
+                   import('./features/tasks/tasks.component')
+                   .then(m => m.TasksComponent)
+           },
+           {
+               path: 'users',
+               canActivate: [roleGuard('admin')],
+               loadComponent: () =>
+                   import('./features/users/user-management.component')
+                   .then(m => m.UserManagementComponent)
+           },
+           {
+               path: '',
+               redirectTo: 'dashboard',
+               pathMatch: 'full'
+           },
+       ]
    },
    {
     path: 'reset-password',
